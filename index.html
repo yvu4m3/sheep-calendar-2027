@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 Year of the Sheep Calendar</title>
+<style>
+:root{--page:#eef7fd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#0f2733;color-scheme:dark}}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--page);font-family:"Source Han Sans TC","Noto Sans CJK TC","Noto Sans TC","Hiragino Sans",sans-serif}
+body{display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#art{width:min(100vw,141.4vh);height:auto;display:block;user-select:none}
+.wool{cursor:pointer;outline:none}
+.wool text{font-size:23px;font-weight:300;fill:#000}
+.wool:focus-visible circle{stroke:#1680b5;stroke-width:5}
+#veil{position:fixed;inset:0;background:rgba(10,50,75,.35);opacity:0;pointer-events:none;transition:opacity .4s}
+#veil.on{opacity:1;pointer-events:auto}
+#card{position:fixed;display:none;perspective:1400px;border-radius:50%}
+#inner{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.hol{cursor:pointer;fill:#d6405a;font-weight:500;outline:none}
+.hol:focus-visible rect{stroke:#d6405a;stroke-width:.6}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face svg{width:100%;height:100%;display:block}
+#back{transform:rotateY(180deg)}
+</style>
+</head>
+<body>
+<svg id="art" viewBox="0 0 1280 905">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".06" stop-color="#3ab9ed"/><stop offset=".3" stop-color="#5ac0ee"/>
+      <stop offset=".99" stop-color="#fff"/>
+    </linearGradient>
+    <radialGradient id="fluff">
+      <stop offset=".82" stop-color="#fdecdc"/><stop offset="1" stop-color="#fffaf5"/>
+    </radialGradient>
+    <radialGradient id="soft">
+      <stop offset=".8" stop-color="#fdecdc"/><stop offset="1" stop-color="#fdecdc" stop-opacity=".25"/>
+    </radialGradient>
+  <clipPath id="underWool"><circle cx="305" cy="292" r="153"/><circle cx="482" cy="241" r="153"/><circle cx="681" cy="211" r="153"/><circle cx="855" cy="264" r="153"/><circle cx="993" cy="369" r="153"/><circle cx="993" cy="532" r="153"/><circle cx="817" cy="474" r="153"/><circle cx="618" cy="425" r="153"/><circle cx="400" cy="449" r="153"/><circle cx="374" cy="625" r="153"/><circle cx="577" cy="636" r="153"/><circle cx="838" cy="636" r="153"/></clipPath>
+  </defs>
+  <rect width="1280" height="905" fill="url(#sky)"/>
+  <g font-size="36" font-weight="700" fill="#fff">
+    <text x="26" y="58">2027</text><text x="1250" y="58" text-anchor="end">Calendar</text>
+    <g fill="#3ab9ed"><text x="28" y="878">Year of</text><text x="1250" y="878" text-anchor="end">the Sheep</text></g>
+  </g>
+  <g fill="#070707">
+    <path d="M350 724 Q330 778 311 831 Q312 838 324 841 L345 846 Q352 847 356 841 Q375 815 385 778 L400 740Z"/>
+    <path d="M423 750 Q408 792 392 834 Q393 841 405 844 L427 849 Q433 850 437 844 Q455 820 465 784 L474 757 L488 710 L440 710Z"/>
+    <path d="M730 770 L709 842 Q710 849 721 852 L744 856 Q751 857 755 851 Q777 820 789 768 L800 720 L745 720Z"/>
+    <path d="M820 762 Q805 803 791 846 Q793 852 804 855 L826 859 Q833 860 837 854 Q862 812 879 771 L887 742Z"/>
+  </g>
+  <path fill="#fbe2dd" clip-path="url(#underWool)" d="M650 247 C700 247 750 253 800 263 C850 273 890 287 922 310 C990 360 1031 440 1031 522 C1031 600 1000 675 945 720 C875 778 780 784 690 784 C630 784 540 776 490 770 C420 761 366 750 325 708 C280 660 250 580 250 505 C250 440 268 399 295 370 C350 307 420 288 495 268 C545 254 600 247 650 247Z"/>
+  <g id="wools"></g>
+  <g fill="#070707" pointer-events="none">
+    <path d="M186 424 C170 445 150 470 140 485 C128 515 134 548 155 561 C166 569 178 570 190 568 C235 565 268 545 283 515 C298 485 303 440 297 418 C290 395 275 378 250 380 C240 382 235 385 233 387 C200 375 160 376 133 396 C124 405 128 415 140 419 C155 424 170 425 186 424Z"/>
+    <path d="M290 401 C315 408 340 425 362 438 C380 450 385 465 374 471 C345 476 320 466 299 449Z"/>
+    <g fill="#fff"><circle cx="187" cy="463" r="6"/><circle cx="241" cy="473" r="6"/></g>
+  </g>
+</svg>
+
+<div id="veil"></div>
+<div id="card"><div id="inner"><div class="face" id="front"></div><div class="face" id="back"></div></div></div>
+
+<script>
+const NAMES=["January","February","March","April","May","June","July","August","September","October","November","December"];
+/* [圓心x, 圓心y, 文字x, 文字y] */
+const POS=[[305,292,303,197],[482,241,482,146],[681,211,681,114],[855,264,855,166],[993,369,993,272],[993,532,993,435],
+[817,474,817,377],[618,425,618,328],[400,449,400,352],[374,625,374,529],[577,636,586,534],[838,636,839,539]];
+const R=157, NS="http://www.w3.org/2000/svg";
+const layer=document.getElementById("wools"), card=document.getElementById("card"),
+      inner=document.getElementById("inner"), veil=document.getElementById("veil");
+const wools=[];
+
+[0,1,2,3,5,4,6,8,7,9,10,11].forEach(i=>{
+  const [x,y,,ty]=POS[i], tx=x, g=document.createElementNS(NS,"g");
+  g.setAttribute("class","wool"); g.setAttribute("tabindex","0");
+  g.setAttribute("role","button"); g.setAttribute("aria-label",NAMES[i]);
+  g.innerHTML=`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#fluff)"/><text x="${tx}" y="${ty}" text-anchor="middle">${NAMES[i]}</text>`;
+  g.addEventListener("click",()=>openCard(i));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(i);}});
+  wools[i]=g; layer.appendChild(g);
+});
+
+const wrap=body=>`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="url(#fluff)"/>${body}</svg>`;
+/* 116年政府行政機關辦公日曆表（行政院人事行政總處） */
+const HOLIDAYS={"1/1":"開國紀念日","2/4":"小年夜","2/5":"除夕","2/6":"春節 初一","2/7":"春節 初二","2/8":"春節 初三","2/9":"春節補假","2/10":"春節補假",
+"2/28":"和平紀念日","3/1":"和平紀念日補假","4/4":"兒童節","4/5":"清明節","4/6":"兒童節補假","4/30":"勞動節補假","5/1":"勞動節","6/9":"端午節","9/15":"中秋節","9/28":"教師節",
+"10/10":"國慶日","10/11":"國慶日補假","10/25":"臺灣光復暨金門古寧頭大捷紀念日","12/24":"行憲紀念日補假","12/25":"行憲紀念日","12/31":"2028 元旦補假"};
+/* 今天：只有在 2027 年才會標示 */
+const today=()=>{const n=new Date();return n.getFullYear()===2027?{m:n.getMonth(),d:n.getDate()}:null;};
+function calendar(m){
+  const now=today();
+  const first=new Date(2027,m,1).getDay(), days=new Date(2027,m+1,0).getDate();
+  const col=c=>100+(c-3)*17;
+  /* 依照當月週數算整塊高度，讓月曆垂直置中 */
+  const weeks=Math.ceil((first+days)/7), top=100-(46+13*(weeks-1))/2;
+  const title=top+9, head=title+22, row=head+15;
+  let s=[..."SMTWTFS"].map((d,c)=>`<text x="${col(c)}" y="${head}" font-size="6"${c%6?"":' fill="#d6405a"'}>${d}</text>`).join("");
+  for(let d=1;d<=days;d++){
+    const k=first+d-1, x=col(k%7), y=row+Math.floor(k/7)*13, name=HOLIDAYS[`${m+1}/${d}`];
+    const isToday=now&&now.m===m&&now.d===d;
+    let t=`<text x="${x}" y="${y}" font-size="7.5"${k%7%6?"":' fill="#d6405a"'}>${String(d).padStart(2,"0")}</text>`;
+    if(name)t=`<g class="hol" tabindex="0" role="button" aria-label="${m+1}月${d}日 ${name}" data-name="${m+1}/${d} ${name}"><rect x="${x-8}" y="${y-9.5}" width="16" height="13" rx="4" fill="transparent"/>${t}</g>`;
+    if(isToday)t+=`<circle cx="${x}" cy="${y+3.2}" r="1.3" fill="#1f9fe0"/>`;
+    s+=t;
+  }
+  s+=`<text class="holname" x="100" y="${row+(weeks-1)*13+17}" font-size="6" fill="#d6405a" aria-live="polite"></text>`;
+  return wrap(`<g text-anchor="middle" font-weight="300" fill="#000"><text x="100" y="${title}" font-size="12">${NAMES[m]}</text>${s}</g>`);
+}
+
+/* 合成羊叫：每次音高、長度、顫抖速度、嘴型都不一樣 */
+let ac;
+function synthBaa(){
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+  ac=ac||new AC(); ac.resume();
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const t=ac.currentTime+.02, len=rand(.45,1.15), f=rand(190,430);
+  const osc=ac.createOscillator(); osc.type="sawtooth";
+  osc.frequency.setValueAtTime(f*.92,t);
+  osc.frequency.linearRampToValueAtTime(f*1.06,t+len*.2);
+  osc.frequency.linearRampToValueAtTime(f*rand(.78,.95),t+len);
+  const lfo=ac.createOscillator(), depth=ac.createGain(), trem=ac.createGain(), tdepth=ac.createGain();
+  lfo.frequency.value=rand(6,11); depth.gain.value=f*rand(.03,.08);
+  lfo.connect(depth).connect(osc.frequency);
+  trem.gain.value=.7; tdepth.gain.value=.3; lfo.connect(tdepth).connect(trem.gain);
+  const out=ac.createGain();
+  out.gain.setValueAtTime(0,t);
+  out.gain.linearRampToValueAtTime(2.2,t+.06);
+  out.gain.setValueAtTime(2.2,t+len*.7);
+  out.gain.exponentialRampToValueAtTime(.001,t+len);
+  [[rand(650,850),5,1],[rand(1200,1600),7,.7],[rand(2400,2900),9,.3]].forEach(([hz,q,vol])=>{
+    const bp=ac.createBiquadFilter(), g=ac.createGain();
+    bp.type="bandpass"; bp.frequency.value=hz; bp.Q.value=q; g.gain.value=vol;
+    osc.connect(bp).connect(g).connect(trem);
+  });
+  const comp=ac.createDynamicsCompressor();
+  trem.connect(out).connect(comp).connect(ac.destination);
+  osc.start(t); lfo.start(t); osc.stop(t+len); lfo.stop(t+len);
+}
+
+/* 真實羊叫：把音檔放在同一個資料夾就會自動使用，沒有就用合成音 */
+const clips=["sheep_baa.ogg","baa.mp3"].map(src=>{
+  const a=new Audio(src); a.preload="auto";
+  a.addEventListener("canplaythrough",()=>a.ok=true,{once:true});
+  return a;
+});
+function baa(){
+  if(navigator.audioSession)navigator.audioSession.type="playback"; /* iPhone 靜音模式也能出聲 */
+  const c=clips.find(a=>a.ok);
+  if(!c){synthBaa();return;}
+  c.preservesPitch=false; c.playbackRate=.8+Math.random()*.5; c.currentTime=0;
+  c.play().catch(synthBaa);
+}
+
+let current=null, busy=false;
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function places(i){
+  const r=wools[i].querySelector("circle").getBoundingClientRect();
+  const size=Math.min(innerWidth*.9,innerHeight*.9,620);
+  return {from:{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"},
+          to:{left:(innerWidth-size)/2+"px",top:(innerHeight-size)/2+"px",width:size+"px",height:size+"px"}};
+}
+function move(a,b,r1,r2){
+  const o={duration:still?1:600,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"};
+  inner.animate([{transform:`rotateY(${r1}deg)`},{transform:`rotateY(${r2}deg)`}],o);
+  return card.animate([a,b],o).finished;
+}
+async function openCard(i){
+  if(busy||current!==null)return;
+  busy=true; current=i; baa();
+  const [x,y,,ty]=POS[i], tx=x;
+  document.getElementById("front").innerHTML=wrap(`<text x="${100+(tx-x)*100/R}" y="${100+(ty-y)*100/R}" text-anchor="middle" font-size="${23*100/R}" font-weight="300">${NAMES[i]}</text>`+(today()?.m===i?`<circle cx="${100+(tx-x)*100/R}" cy="${100+(ty+17-y)*100/R}" r="${600/R}" fill="#1f9fe0"/>`:""));
+  document.getElementById("back").innerHTML=calendar(i);
+  const p=places(i);
+  card.style.display="block"; wools[i].style.visibility="hidden"; veil.classList.add("on");
+  await move(p.from,p.to,0,180);
+  busy=false;
+}
+async function closeCard(){
+  if(busy||current===null)return;
+  busy=true;
+  const i=current;
+  layer.appendChild(wools[i]); /* 放回最上層 */
+  veil.classList.remove("on");
+  const p=places(i);
+  await move(p.to,p.from,180,0);
+  wools[i].style.visibility=""; card.style.display="none";
+  card.getAnimations().concat(inner.getAnimations()).forEach(a=>a.cancel());
+  current=null; busy=false;
+}
+veil.addEventListener("click",closeCard);
+/* 點紅色日期顯示節日名稱 */
+function showName(e){
+  const h=e.target.closest(".hol"); if(!h)return;
+  e.preventDefault();
+  document.querySelector("#back .holname").textContent=h.dataset.name;
+}
+const back=document.getElementById("back");
+back.addEventListener("click",showName);
+back.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")showName(e);});
+/* 當月的羊毛球加一個藍點 */
+const nowM=today();
+if(nowM){const [tx,,,ty]=POS[nowM.m];wools[nowM.m].insertAdjacentHTML("beforeend",`<circle cx="${tx}" cy="${ty+17}" r="6" style="fill:#1f9fe0;stroke:none"/>`);}
+addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();});
+addEventListener("resize",()=>{
+  if(current!==null&&!busy){const p=places(current);card.animate([p.to,p.to],{duration:1,fill:"forwards"});}
+});
+</script>
+</body>
+</html>
